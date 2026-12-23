@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Sentinela.Cli/Sentinela.Cli.csproj" />
+    <Project Path="src/Sentinela.Core/Sentinela.Core.csproj" />
+  </Folder>
+</Solution>
