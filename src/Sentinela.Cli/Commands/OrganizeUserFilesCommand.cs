@@ -6,7 +6,8 @@ namespace Sentinela.Cli.Commands;
 internal sealed class OrganizeUserFilesCommand : Command
 {
     public OrganizeUserFilesCommand(IOrganizeUserFiles organizeUserFiles) 
-        : base("organizar", "Organiza os arquivos por diretório")
+        : base("organizar", "Organiza os arquivos em um diretório. " +
+                            "Os arquivos são redirecionados para caminho_do_diretorio/Sentinela")
     {
         var folder = new Argument<DirectoryInfo>("folder")
         {

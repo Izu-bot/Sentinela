@@ -6,13 +6,7 @@ namespace Sentinela.Core.Services;
 
 internal class OrganizeUserFiles(ILogger<OrganizeUserFiles> logger) : IOrganizeUserFiles
 {
-    // Esse método posteriormente deve apontar para os diretórios do usuário
-    private readonly Dictionary<string, string> _destinationByExtension = new()
-    {
-        [".jpg"] = "/home/kauan/Pictures",
-        [".jpeg"] = "/home/kauan/Pictures",
-        [".png"] = "/home/kauan/Pictures",
-    };
+    private static readonly Dictionary<string, string> DestinationByExtension = BuildDestinationsByExtension();
 
     public IReadOnlyList<FileMovement> Execute(DirectoryInfo directory)
     {
@@ -34,7 +28,7 @@ internal class OrganizeUserFiles(ILogger<OrganizeUserFiles> logger) : IOrganizeU
     /// <returns>Retorna <see cref="FileMovement"/> ou null</returns>
     private FileMovement? MoveFile(FileInfo source)
     {
-        if (!_destinationByExtension.TryGetValue(source.Extension, out var destination))
+        if (!DestinationByExtension.TryGetValue(source.Extension, out var destination))
         {
             logger.LogWarning("Não encontrou destino para o arquivo: {Name}",  source.Name);
             return null;
@@ -62,6 +56,34 @@ internal class OrganizeUserFiles(ILogger<OrganizeUserFiles> logger) : IOrganizeU
         {
             logger.LogError(ex, "Falha ao mover {FileName}", source.FullName);
             return null;
+        }
+    }
+
+    private static Dictionary<string, string> BuildDestinationsByExtension()
+    {
+        var destination = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        Add(Environment.SpecialFolder.MyPictures,
+            ".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".bmp");
+        
+        Add(Environment.SpecialFolder.MyDocuments,
+            ".pdf", ".docx", ".odt", ".xlsx", ".ods", ".pptx", ".txt", ".md");
+        
+        Add(Environment.SpecialFolder.MyVideos,
+            ".mp4", ".mkv", ".webm", ".mov", ".avi");
+        
+        Add(Environment.SpecialFolder.MyMusic,
+            ".mp3", ".flac", ".ogg", ".wav", ".m4a");
+
+        return destination;
+
+        void Add(Environment.SpecialFolder folder, params string[] extensions)
+        {
+            var path = Path.Combine(
+                Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify), "Sentinela");
+
+            foreach (var extension in extensions)
+                destination[extension] = path;
         }
     }
 }
