@@ -6,8 +6,6 @@ namespace Sentinela.Core.Services;
 
 internal class OrganizeUserFiles(ILogger<OrganizeUserFiles> logger) : IOrganizeUserFiles
 {
-    private readonly ILogger<OrganizeUserFiles> _logger = logger;
-    
     // Esse método posteriormente deve apontar para os diretórios do usuário
     private readonly Dictionary<string, string> _destinationByExtension = new()
     {
@@ -38,7 +36,7 @@ internal class OrganizeUserFiles(ILogger<OrganizeUserFiles> logger) : IOrganizeU
     {
         if (!_destinationByExtension.TryGetValue(source.Extension, out var destination))
         {
-            _logger.LogWarning("Não encontrou destino para o arquivo: {Name}",  source.Name);
+            logger.LogWarning("Não encontrou destino para o arquivo: {Name}",  source.Name);
             return null;
         }
 
@@ -46,7 +44,7 @@ internal class OrganizeUserFiles(ILogger<OrganizeUserFiles> logger) : IOrganizeU
 
         if (Path.Exists(target))
         {
-            _logger.LogWarning("Já existe um arquivo {Target}; {FileName} não foi movido", target, source.FullName);
+            logger.LogWarning("Já existe um arquivo {Target}; {FileName} não foi movido", target, source.FullName);
             return null;
         }
         
@@ -56,13 +54,13 @@ internal class OrganizeUserFiles(ILogger<OrganizeUserFiles> logger) : IOrganizeU
             var fileName = source.FullName;
             File.Move(fileName, target);
 
-            _logger.LogInformation("O arquivo {FileName} foi movido para {Destination}", fileName, destination);
+            logger.LogInformation("O arquivo {FileName} foi movido para {Destination}", fileName, destination);
 
             return new FileMovement(source.Name, new DirectoryInfo(destination));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _logger.LogError(ex, "Falha ao mover {FileName}", source.FullName);
+            logger.LogError(ex, "Falha ao mover {FileName}", source.FullName);
             return null;
         }
     }

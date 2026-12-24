@@ -10,18 +10,27 @@ internal sealed class OrganizeUserFilesCommand : Command
     {
         var folder = new Argument<DirectoryInfo>("folder")
         {
-            Description = "Diretório a ser organizado.",
+            Description = "Diretório a ser organizado",
             DefaultValueFactory = _ => new DirectoryInfo(Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"))
         };
         folder.AcceptExistingOnly();
+        
+        var verboseOption = new Option<bool>("--verbose", "-v")
+        {
+            Description = "Mostra cada item movido"
+        };
+        
         Arguments.Add(folder);
+        Options.Add(verboseOption);
 
         SetAction(result =>
         {
             var movements = organizeUserFiles.Execute(result.GetValue(folder)!);
             
             // Foreach nos resultados.
+            if (!result.GetValue(verboseOption)) return;
+            
             foreach(var movement in movements)
                 Console.WriteLine($"{movement.Archive} -> {movement.DestinationDirectory}");
         });

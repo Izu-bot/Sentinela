@@ -2,8 +2,6 @@ using System.CommandLine;
 using Microsoft.Extensions.DependencyInjection;
 using Sentinela.Cli.Commands;
 using Sentinela.Core;
-using Sentinela.Core.Abstraction;
-using Sentinela.Core.Services;
 
 namespace Sentinela.Cli;
 
