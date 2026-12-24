@@ -6,11 +6,11 @@ namespace Sentinela.Cli.Commands;
 internal sealed class OrganizeUserFilesCommand : Command
 {
     public OrganizeUserFilesCommand(IOrganizeUserFiles organizeUserFiles) 
-        : base("organizar", "Organiza os arquivos por diretorio")
+        : base("organizar", "Organiza os arquivos por diretório")
     {
         var folder = new Argument<DirectoryInfo>("folder")
         {
-            Description = "The directory to save the files to.",
+            Description = "Diretório a ser organizado.",
             DefaultValueFactory = _ => new DirectoryInfo(Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"))
         };
@@ -19,8 +19,11 @@ internal sealed class OrganizeUserFilesCommand : Command
 
         SetAction(result =>
         {
-            foreach (var o in organizeUserFiles.Execute(result.GetValue(folder)!))
-                Console.WriteLine($"{o.Archive} -> {o.TypeExtension} -> {o.DestinationDirectory}");
+            var movements = organizeUserFiles.Execute(result.GetValue(folder)!);
+            
+            // Foreach nos resultados.
+            foreach(var movement in movements)
+                Console.WriteLine($"{movement.Archive} -> {movement.DestinationDirectory}");
         });
     }
 }
